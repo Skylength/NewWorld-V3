@@ -161,7 +161,7 @@ export async function runActorReply(request: ActorRunRequest, options: RunReplyO
     }
 
     if (!options.modelRuntime && (!options.model.apiKey.trim() || !options.model.modelId.trim())) {
-      result = failure(request, "missing_model_config", "发送模型请求前必须配置 LLM_API_KEY 和 LLM_MODEL");
+      result = failure(request, "missing_model_config", "请检查 LLM_API_KEY 和人物模型配置 LLM_TEXT_MODEL");
       return result;
     }
 

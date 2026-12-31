@@ -10,7 +10,7 @@ import { relevantMemories } from "../memory/relevance.js";
 import { characterMemories } from "./context.js";
 import type { CapabilityRegistry } from "./capabilities.js";
 import type { NpcRun } from "./types.js";
-import { actor, state, witnesses } from "./state.js";
+import { actor, witnesses } from "./state.js";
 import { fields, identifier, parseDecision } from "./validation.js";
 
 const protocol = commitmentInstructions + `你只扮演宿主指定的一个 NPC。nameKnown=false时name仅是当前称呼，尚未确定真名，不能把称呼误作真实姓名。依据自己的性格、目标、经历和眼前处境选择，可以拒绝、等待、改变计划。

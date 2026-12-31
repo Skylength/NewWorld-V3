@@ -5,6 +5,7 @@ import {
   type Model,
 } from "@earendil-works/pi-ai";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
+import { DEFAULT_BASE_URL } from "./routing.js";
 import type { PiModelRuntime } from "./runtime.js";
 
 export interface ModelConfig {
@@ -17,7 +18,7 @@ export interface ModelConfig {
 
 export function createPiModel(config: ModelConfig): PiModelRuntime {
   const providerId = "newworld-openai-compatible";
-  const baseUrl = (config.baseUrl?.trim() || "https://api.openai.com/v1").replace(/\/$/, "");
+  const baseUrl = (config.baseUrl?.trim() || DEFAULT_BASE_URL).replace(/\/$/, "");
   const auth: ApiKeyAuth = {
     name: "NewWorld LLM API key",
     check: async () => config.apiKey ? { type: "api_key", source: "LLM_API_KEY" } : undefined,

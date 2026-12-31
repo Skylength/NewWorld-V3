@@ -3,11 +3,5 @@ dist/
 .env
 .env.*
 !.env.example
-reports/npc-reply/
-reports/acceptance/
-reports/exploration/
-data/exploration/
-data/exploration-routed/
-
 data/
 reports/

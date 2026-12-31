@@ -1,33 +1,12 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import { body, json, localUrl } from "../local/http.js";
 import { ExplorationError, ExplorationService } from "./service.js";
 import { serveExplorationAsset } from "./assets.js";
-
-function json(response: ServerResponse, status: number, data: unknown): void {
-  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-  response.end(JSON.stringify(data));
-}
-async function body(request: IncomingMessage): Promise<Record<string, unknown>> {
-  if (!request.headers["content-type"]?.startsWith("application/json")) throw new ExplorationError("请求必须是 JSON", 415);
-  request.setEncoding("utf8");
-  let text = "";
-  for await (const chunk of request) {
-    text += String(chunk);
-    if (Buffer.byteLength(text) > 16_384) throw new ExplorationError("请求过大", 413);
-  }
-  let parsed: unknown;
-  try { parsed = JSON.parse(text); } catch { throw new ExplorationError("JSON 格式错误"); }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new ExplorationError("请求内容无效");
-  return parsed as Record<string, unknown>;
-}
 
 export function createExplorationServer(service: ExplorationService) {
   return createServer((request, response) => {
     void (async () => {
-      const host = request.headers.host ?? "";
-      if (!/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) throw new ExplorationError("仅允许本机访问", 403);
-      const origin = request.headers.origin;
-      if (origin && origin !== "http://" + host) throw new ExplorationError("不允许跨站请求", 403);
-      const url = new URL(request.url ?? "/", "http://" + host);
+      const url = localUrl(request);
       if (request.method === "GET" && url.pathname === "/api/state") return json(response, 200, service.getView());
       if (request.method === "GET" && url.pathname === "/api/npcs") return json(response, 200, service.getNpcView());
       if (request.method === "GET" && url.pathname === "/api/saves") return json(response, 200, { saves: service.listSaves() });

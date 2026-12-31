@@ -18,10 +18,9 @@ import { advanceNpcs, recoverNpcs } from "../npc/runtime.js";
 import { actor, emit, learnContacts, materialize, notify, playerNpcView, promote, speak, state as npcState, trackCharacter, witnesses } from "../npc/state.js";
 import { integer, parseSeed, text as npcText } from "../npc/validation.js";
 import type { NpcRun } from "../npc/types.js";
+import { LocalError as ExplorationError } from "../local/http.js";
 
-export class ExplorationError extends Error {
-  constructor(message: string, readonly statusCode = 400) { super(message); }
-}
+export { ExplorationError };
 
 function commandFingerprint(value: unknown): string {
   if (Array.isArray(value)) return "[" + value.map(commandFingerprint).join(",") + "]";
