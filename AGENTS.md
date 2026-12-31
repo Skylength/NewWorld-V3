@@ -1,12 +1,22 @@
 # NewWorld V3 开发约定
 
+## 入口与授权范围
+
+| 入口 | 范围 | 开发边界 |
+| --- | --- | --- |
+| `npm run world` | 2026-12-31 已授权玩家 NewWorld 与开发客栈分离，包含修仙和架空古代两个穿越开局、游玩途中粘贴创作、三种 ANPC 创建方式及天意自主造人 | 玩家使用 4350 和 `data/worlds`。**开发验证不得写入玩家目录**，需要验证玩家流程时指定独立的 `--port` 和 `--data`。 |
+| `npm run inn` | 2026-12-29 已授权纯人物客栈、平级天意和自然语言 RP MVP。单人、双人、三人共用自主决策。纯人物局与天意局并存，旧存档不自动启用天意 | 开发使用 4351 和 `data/inn`。与玩家版共用运行代码，分开维护开局、存档与模型方案。客栈只做大堂和渡口的固定往返。 |
+| `npm run explore` | 2026-11-06 已授权 NPC Core 开发验证及 Director、世界区域和 NPC 联动 | 区域存档独立。此分支原有试玩使用 `--port 4341 --data data/director-core`，与命令默认值不同。 |
+
+玩家版和客栈采用平级 ANPC 与天意，共用 Pi 循环。不要引入每轮必经的结构与叙述调用，不预写事件结果或强制传话。整轮重演和只换末句措辞分开。保留既有探索存档。所有入口沿用本机 JSON 原子快照，同一目录只运行一个写服务。
+
 ## 核心开发原则
 
 - 不过度设计：围绕已确认需求实现最直接、清晰的方案，优先复用现有代码；不为假设中的未来需求增加抽象、扩展点、配置或子系统。
 - 不过度防御性编程：保留外部输入、权限、数据一致性等必要校验；不重复检查内部已保证的条件，不为未经证实的风险堆叠兜底、兼容分支或自动重试。
 - 不过度测试：验证规模与改动风险相称，优先使用已有检查和实际运行入口；检查通过且无新问题时不反复扩大验证。下方禁止写测试文件的约束继续适用。
 
-接手先读 README、docs/project/README.md 和 docs/project/DEVELOPMENT_SOP.md，再读当前功能的 PRD.md、ARCHITECTURE.md 与已有 TEST_REPORT.md；学习阶段读 LEARNING.md。现行框架总览统一在 docs/project/exploration/ARCHITECTURE.md；NPC Core及人物形成的当前实现统一位于 docs/project/stage1/ARCHITECTURE.md，未完成验收项见对应TEST_REPORT.md。NPC 阶段目录为 docs/project/stage1/；世界与动态区域设计及已有探索试玩功能统一维护在 docs/project/exploration/，不另建平行规格。项目沟通使用中文，文件使用 UTF-8。
+接手先读 [README](README.md)、[项目入口](docs/project/README.md)和[开发流程](docs/project/DEVELOPMENT_SOP.md)，再从[文档目录](docs/README.md)进入对应的 PRD、ARCHITECTURE 和 TEST_REPORT，学习阶段读 LEARNING。玩家版、客栈、NPC Core 及人物形成沿用 `docs/project/stage1/`，动态区域探索及其 Director 联动沿用 `docs/project/exploration/`。不另建平行规格。项目沟通使用中文，文件使用 UTF-8。
 
 ## 当前主线
 
@@ -27,13 +37,11 @@
 
 ## 实现边界
 
-- 地图迁移使用 `/api/travel`，固定已有目的地并检查世界/版本；普通 `/api/turn` 默认为 interact（自由行动），按玩家明确行动判断是否迁移或创建区域，不再锁定位置；仅提及、询问不应迁移，explore 是可选快捷入口。地图只投影区域包含关系，不伪造道路。提示词差异来自同阶段实际请求原文，不用当前状态重建历史。
-
-- 用户指定的默认模型路由：玩家/NPC 文本用 gpt-6.1-sol，判断、结构化更新与语义裁判用 gpt-6-luna；共用已有凭据和端点，角色专用环境变量可覆盖。区域双阶段均成功后才一起提交。
-
-- 当前 exploration 已集成 Director 与 src/npc 的计划、通信、事件及按需决策，入口 npm run explore；src/actors 的受控回应 demo 仍是独立旧切片。区域生成、NPC Runtime和正在验证的人物形成增量分别记录状态，不能混报验收完成。
-- Pi 具体模型/流式接口放在 agent 适配层。通过模型边界注入脚本响应时，必须仍经过真实 Pi Agent，不另写假循环。
-- NPC 的世界与角色作用域由宿主固定。模型工具参数不能选择身份；记忆过滤发生在查询边界。
+- 沿用用户指定的默认路由。人物与正文用 `gpt-6.1-sol`，判断、结构化更新与语义裁判用 `gpt-6-luna`。天意和人物创作默认跟随结构模型。用 `LLM_TEXT_MODEL` 与 `LLM_STRUCTURE_MODEL` 覆盖，共用凭据与端点。玩家版和客栈还可分别启用本机模型方案。
+- Pi 模型和流式接口放在 agent 适配层。通过模型边界注入脚本响应时仍经过真实 Pi Agent。世界与角色作用域由宿主固定，工具参数不能选择身份，记忆过滤在查询边界执行。
+- 动态区域的 `/api/travel` 固定已有目的地并检查世界和版本。`/api/turn` 默认 `interact`，允许按明确行动迁移或创建区域，提及和询问不应迁移。`explore` 是可选快捷入口。地图只投影区域包含关系，不伪造道路。提示词差异使用同阶段实际请求原文。
+- 区域 Director 协议位于 `src/director/`，主回合由 `src/exploration/service.ts` 编排。在场交谈先于时间推进投递，抵达观察随后投递，NPC 前后阶段共享预算。结构和正文均成功后才提交。人物面板通过 `/api/npcs` 接入 `src/npc/`。中文检索位于 `src/memory/relevance.ts`。`src/actors/` 是独立的受控回应示例。
+- 区域生成、NPC Runtime、人物形成与玩家版分别记录验证和验收。区域联动证据见 [exploration/TEST_REPORT](docs/project/exploration/TEST_REPORT.md)，其他人物与 RP 证据见 [stage1/TEST_REPORT](docs/project/stage1/TEST_REPORT.md)。
 
 ## 禁止写测试文件与验证约定
 
@@ -49,8 +57,6 @@
 
 当前没有自动测试或自动验收 CI；历史文档中的测试命令、套件和裁判配置仅代表当时状态。
 
-## 2026-11-06 NPC core 分支
-用户已授权 NPC core 开发与验证，无需重复确认。人物代码位于 src/npc/，协议/行为/验证沿用 docs/project/stage1/；探索试玩通过人物面板和 /api/npcs 接入。沿用JSON原子快照，勿同时以多个服务写同一存档目录。禁止写测试文件继续适用。master保存基线，feat/world-testing用于世界测试，feat/npc-core独立工作树用于NPC开发。
+## 工作树
 
-## 2026-11-06 Director 集成分支
-用户已授权统筹设计、实现并验证Director、世界区域与NPC联动。feat/director-core工作树使用独立data/director-core存档（4341），不覆盖原分支试玩。Director协议位于src/director/，共同执行仍在exploration/service；当前在场交谈先于本轮时间推进投递，抵达后观察随后投递，NPC前后阶段共享预算。中文检索位于src/memory/relevance.ts。规格沿用exploration和stage1原目录，联合证据以exploration/TEST_REPORT为准。
+2026-11-06 分工沿用本地 `master` 保存基线，`feat/world-testing` 用于世界测试，`feat/npc-core` 用于独立 NPC 开发，`feat/director-core` 用于 Director 联动与后续 NewWorld RP。各工作树的存档保持独立。

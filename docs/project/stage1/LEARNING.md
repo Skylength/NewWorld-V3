@@ -148,7 +148,7 @@ tool_call_received 对应 Pi 开始处理模型提出的调用；tool_started �
 
 scripted 使用预设模型响应，但真正的参数处理、查询、回执和循环仍经过 Pi；它证明接线与边界，不证明真实模型自主选择。历史真实 trace 则记录了角色模型自行查询后继续回应，也存在信息足够时一次请求直接完成的路径。
 
-本机 [真实查询轨迹](../../../reports/acceptance/2026-10-12T03-32-05-010Z_bf12b5e0/recall-needed/trial-1/trace.ndjson) 可对照上图。reports 被 Git 忽略；其他 checkout 没有该文件时，不应据此声称重新验证过，复现方法见测试报告。
+本机 真实查询轨迹（`reports/acceptance/2026-10-12T03-32-05-010Z_bf12b5e0/recall-needed/trial-1/trace.ndjson`） 可对照上图。reports 被 Git 忽略；其他 checkout 没有该文件时，不应据此声称重新验证过，复现方法见测试报告。
 
 trace 排除模型 thinking 内容，不需要内部思维过程来说明工具执行；私人输入与回执仅用于调试。验收裁判在角色运行后执行，属于测试系统，不是正常回应链路的第二个人格模型。
 
@@ -160,8 +160,8 @@ trace 排除模型 thinking 内容，不需要内部思维过程来说明工具�
 2. [run-reply.ts](../../../src/actors/run-reply.ts)：装配 Agent、控制生命周期、读取最终回应。
 3. [context.ts](../../../src/actors/context.ts) 与 [types.ts](../../../src/actors/types.ts)：输入与领域契约。
 4. [recall-tool.ts](../../../src/memory/recall-tool.ts) 与 [in-memory.ts](../../../src/memory/in-memory.ts)：作用域、参数和真实查询。
-5. [agent.js](../../../node_modules/@earendil-works/pi-agent-core/dist/agent.js)：prompt → normalizePromptInput → runPromptMessages → runWithLifecycle → runAgentLoop。
-6. [agent-loop.js](../../../node_modules/@earendil-works/pi-agent-core/dist/agent-loop.js)：runLoop、streamAssistantResponse、prepareToolCall、executePreparedToolCall、createToolResultMessage。
-7. [openai-completions.js](../../../node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js)：buildParams/convertMessages、HTTP 请求与兼容消息转换。
+5. `node_modules/@earendil-works/pi-agent-core/dist/agent.js`：prompt → normalizePromptInput → runPromptMessages → runWithLifecycle → runAgentLoop。
+6. `node_modules/@earendil-works/pi-agent-core/dist/agent-loop.js`：runLoop、streamAssistantResponse、prepareToolCall、executePreparedToolCall、createToolResultMessage。
+7. `node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js`：buildParams/convertMessages、HTTP 请求与兼容消息转换。
 
 node_modules 源码需要先安装依赖才可阅读。上述材料解释现有受控回应机制，不构成世界动作、通信、持续记忆或后续唤醒的教程完成记录；这些功能应在各自验收后的实际学习交流中再整理。

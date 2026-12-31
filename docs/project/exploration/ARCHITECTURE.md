@@ -1,8 +1,8 @@
-# 现行框架与世界区域技术架构
+# 动态区域探索技术架构
 
-更新：2026-11-06。范围：`feat/director-core` 当前工作树（HEAD `1bd761c`，包含尚未提交的试玩初始化与页面调整）。本次按源码整理，不表示已部署、重启服务或重新通过真实模型验证。历史验证见 [TEST_REPORT.md](TEST_REPORT.md)。
+2026-12-31 按 `feat/director-core` 的 `6cbed49` 核对区域入口、共享模块和人物联动。本文仅描述 `npm run explore`。玩家版与开发客栈的回合、模型和存档见 [Stage 1 架构](../stage1/ARCHITECTURE.md#五部分如何配合)。
 
-本文是核心框架与世界区域实现主文档。2026-11-11人物联动部分已更新；执行细节见[NPC Core](../stage1/ARCHITECTURE.md#现行-npc-core-实现)及[人物形成](../stage1/ARCHITECTURE.md#游玩中人物形成与长期交往-v01)。当前使用分开的identity/profile/portrayal/commitment增量，已接入track和摘要；没有统一characterDelta或NPC v2迁移。
+区域内的人物行为见 [NPC Core](../stage1/ARCHITECTURE.md#现行-npc-core-实现)，档案更新、约定和摘要见[人物形成](../stage1/ARCHITECTURE.md#游玩中人物形成与长期交往-v01)。历史验证见[区域报告](TEST_REPORT.md)。
 
 ## 1. 运行形态与模块职责
 
@@ -27,7 +27,8 @@ flowchart TD
 | 路径 | 现行职责 |
 | --- | --- |
 | [examples/explore.ts](../../../examples/explore.ts) | 读取 .env、CLI 参数和模型路由，创建服务与本机 HTTP server |
-| [exploration/server.ts](../../../src/exploration/server.ts) | JSON/请求大小、Host/Origin 检查和薄路由 |
+| [exploration/server.ts](../../../src/exploration/server.ts) | 区域 API 路由、命令解析及错误响应 |
+| [local/http.ts](../../../src/local/http.ts) · [local/assets.ts](../../../src/local/assets.ts) | 共用的本机 Host 和 Origin 校验、JSON 读写及静态资源白名单 |
 | [exploration/service.ts](../../../src/exploration/service.ts) | 当前存档、互斥 active、主回合编排、NPC命令、取消与恢复 |
 | [exploration/context.ts](../../../src/exploration/context.ts) | 世界/区域/历史/人物目录装配及 Director 提示词 |
 | [director/protocol.ts](../../../src/director/protocol.ts) | 玩家交谈与场景观察协议、在场投递；没有独立调度循环 |
@@ -36,7 +37,7 @@ flowchart TD
 | [exploration/narration.ts](../../../src/exploration/narration.ts) | 最终正文上下文；NPC实际事件优先于事前场景提要 |
 | [npc/](../../../src/npc/runtime.ts) | 人物、事件、计划、通信、决策和世界时间推进 |
 | [agent/](../../../src/agent/runtime.ts) | 模型适配、路由和取消等待，不是世界 Runtime |
-| [exploration/store.ts](../../../src/exploration/store.ts) | JSON 完整快照、索引、加载和列举 |
+| [exploration/store.ts](../../../src/exploration/store.ts) · [local/snapshot.ts](../../../src/local/snapshot.ts) | 探索存档的索引、加载和列举，复用 JSON 快照原子写入 |
 | [web/exploration/](../../../web/exploration/app.js) | 试玩、人物面板、地图与调试；不拥有世界事实 |
 | [actors/run-reply.ts](../../../src/actors/run-reply.ts) | 原受控回应 demo，独立于当前 NPC 行动链，不写世界 |
 
@@ -58,7 +59,7 @@ package.json 使用 `@earendil-works/pi-agent-core` / `pi-ai` 1.1.0，Node 要�
 
 | 数据 | 保存内容与写入边界 |
 | --- | --- |
-| ExplorationWorld | schemaVersion=1、id/title/core、revision、timeMinutes、玩家位置、regions、turns、可选 npc/opening/openingEventIds |
+| ExplorationWorld | schemaVersion=1、id/title/core、revision、timeMinutes、玩家位置、regions、turns、可选 npc/opening/openingEventIds/commandReceipts |
 | Region | id/name/parentId、summary、details、state、opportunities及宿主维护的回合/版本 |
 | ExplorationTurn | 玩家输入、最终正文、出发/抵达、耗时、事件字符串、区域变更；可带worldTime/npcEventIds |
 | NpcState | version=1，人物/经历事件/通信/背包/运行记录/推进状态/命令回执，详见NPC文档 |
@@ -84,7 +85,7 @@ Region 的包含关系只是区域树，不是道路图。details/opportunities 
 | POST /api/cancel | abort当前运行，不隐式重发 |
 | POST /api/new、/api/load | 新建保留旧档、或以worldId加载既有档案 |
 
-每个服务实例同时只接受一个写运行；已有 active 时拒绝新操作。主回合还检查 NPC advance 是否尚未结束。互斥只在本进程内，两个服务不能同时写同一目录。
+每个服务实例只接受一个前台写操作。主回合还检查 NPC 推进是否已经结束。提交后的可选摘要维护可以被新操作打断。互斥只在本进程内，两个服务不能同时写同一目录。
 
 /api/turn与/api/travel支持commandId/worldId/baseRevision，正式客户端提供参数；主回合持久化命令指纹和runId，先识别重复命令再检查忙碌，失败命令重放也不自动重试。旧客户端不传commandId时无重发去重保证。/api/npcs沿用独立指纹回执，其运行中忙碌检查仍在回执检查前。
 
@@ -117,7 +118,9 @@ WorldTurnDraft 的基础必填字段为 narration、elapsedMinutes、destination
 - elapsedMinutes 为0–525600整数。自由输入是否耗时、是否移动由模型理解；不是程序关键词路由。
 - createRegions 每轮最多5项，enrichRegions最多8项；单批details最多12条、opportunities最多8条、stateChanges最多20键。持续累积受总体上下文容量限制，不能把单批限制当作世界永久总量上限。
 - events 最多12条字符串，不自动等于每个NPC都知道的事件。
-- createNpcs最多4人，走当前完整NpcSeed；无人物档案增量修改协议。
+- `createNpcs` 最多 4 人。[建档校验](../../../src/npc/validation.ts)允许先用称谓代替未知真名，`appearance` 区分开始与抵达阶段。
+- [草稿解析](../../../src/exploration/state.ts)分别读取顶层的 `identityChanges`、`profileChanges`、`portrayalChanges` 和 `commitments`，用于身份、资料、普通人物认知与约定。
+- [director.speeches](../../../src/director/protocol.ts) 最多 8 条普通人物具名对白，和玩家交谈一样可标记 `phase`。独立人物自行决定言行。
 - director.interactions最多4项、每目标一次；sourceText须是玩家原输入连续子串，目标必须在投递时实际同地。
 - director.observations最多8项、每项600字符，位置只能是玩家最终所在场景；写入当地非玩家NPC经历，并通知其中的独立人物。
 
@@ -140,7 +143,8 @@ interact是自由行动，可生成/丰富区域并移动；explore是提示词�
 | --- | --- |
 | 单个世界阶段 | 1次请求，无工具；结构4096 output tokens，叙述2048 |
 | 主回合 | 总120秒；NPC共6次激活、每人2次，每激活最多2请求 |
-| 主回合最坏请求数 | 1+6×2+1=14；无NPC请求时为2，config.maxModelRequests是组合上限展示，不是独立的总请求调度器 |
+| 主回合请求数 | 结构与正文各 1 次，NPC 最多 6 × 2 次，合计最多 14 次。没有 NPC 决策和摘要维护时共 2 次 |
+| 可选摘要 | 提交后最多 1 次、20 秒、1200 输出 tokens，只用主回合 14 次或人物面板 12 次之内的剩余额度 |
 | NPC单次决策 | 最多2请求、3只读工具、60秒、2600 output tokens |
 | 独立人物推进 | 180秒、100次程序循环、6次激活、每人2次；最多12个NPC请求 |
 | 容量 | 最多100人物、12独立人物；世界阶段上下文24000字符、下一轮必要上下文20000字符 |
@@ -181,11 +185,11 @@ NPC上下文等细限见专门文档。主回合把剩余截止时间传给推�
 
 恢复时校验世界/NPC基本结构、身份和引用，running运行标失败；存在advance则标paused，等待显式继续。没有离线时间追赶，没有自动重试未完成推理。恢复不是任意坏存档的修复器，未知版本保留文件并报错。
 
-保留最近50个世界run、最近100个NPC run；世界turns、NPC事件/经历/信件/回执持续增长。旧记录缺calls/intent等可选字段仍可展示。运行记录包含实际请求上下文及原始响应；世界模型进度先更新内存运行对象，阶段保存/NPC检查点才落盘，崩溃时usage可能未知。
+保留最近50个世界run、最近100个NPC run；世界turns、NPC事件/经历/信件/回执持续增长。旧记录缺calls/intent等可选字段仍可展示。运行记录包含实际请求上下文及原始响应；在发送世界模型请求前先保存请求计数，响应到达前中断时用量可能未知。
 
 调试工作台提供阶段、耗时、用量、上下文组成、候选/已提交变化、实际prompt差异和导出。NPC推进在主链中通过phase和npcRunIds关联，不是每个NPC独立一个完整世界stage。prompt-diff比较历史同阶段实际请求，不用当前状态重建；nextContext只是最新预览。
 
-前端轮询：运行中约800ms，空闲约3000ms；不调用模型。正文通过turn.npcEventIds和openingEventIds避免重复展示，使用worldTime/累计时间和事件顺序排序。人物面板的“设为重要人物”目前调用promote，不能理解为待设计的“记住”。
+前端轮询：运行中约800ms，空闲约3000ms；不调用模型。正文通过turn.npcEventIds和openingEventIds避免重复展示，使用worldTime/累计时间和事件顺序排序。[人物面板](../../../web/exploration/npc-panel.js)用 `track` 记住人物或取消关注，用 `promote` 启用独立行动。
 
 ## 10. 扩展边界与现有缺口
 
@@ -194,14 +198,12 @@ NPC上下文等细限见专门文档。主回合把剩余截止时间传给推�
 | 模型适配 | PiModelRuntime、统一角色路由、取消工具 | 没有通用任务/插件注册平台；世界与NPC执行器各自控制循环 |
 | 行为能力 | CapabilityRegistry的validate/duration/execute/version | 服务内部固定defaultCapabilities，所有NPC看到同一注册表；没有按角色授权列表或独立start/cancel接口 |
 | 世界资料 | Region创建/丰富、上下文模块 | 自由字符串状态，包含树不代表寻路；目录全量加载会增长 |
-| NPC | 持久身份、自有经历、计划、通信和关系 | 无轻量档案更新、关注状态、明确承诺实体和长期摘要 |
-| 提交与存档 | 克隆候选、版本检查、单写入快照 | 主聊天/人物面板事务不同；没有多进程锁、主输入幂等或候选恢复继续 |
+| NPC | 持久身份、档案更新、经历、计划、通信、关系、关注和约定 | 摘要按关注状态及资料量生成，不能替代原始经历 |
+| 提交与存档 | 克隆候选、版本检查、命令去重、单写入快照 | 主聊天与人物面板提交时机不同，没有跨进程锁或主回合候选恢复 |
 | 调度 | 按到期点推进、按需决策和硬预算 | 数组顺序优先、单人超额暂停全局；没有公平调度、事件重要性过滤或并行思考 |
 
 扩展应该围绕这些实际边界评估，不能将设计中的“可注册能力”表述为所有玩法已经只需添加插件。玩家自由行动与NPC能力还没有统一裁定协议。
 
 ## 11. 证据与实施状态
 
-历史Director的12次操作/24次请求见[区域报告](TEST_REPORT.md)。2026-11-11人物形成的42次操作/85次请求及恢复检查见[NPC报告](../stage1/TEST_REPORT.md)，保留原始失败与修复复核；本轮自测通过，待用户验收。
-
-[人物形成需求](../stage1/PRD.md#游玩中人物形成与长期交往-v01)已授权开发，start/arrival、track、资料、事项、摘要及主输入幂等通过service集成；实际协议见[NPC技术文档](../stage1/ARCHITECTURE.md#游玩中人物形成与长期交往-v01)。原提案的characterDelta和v2迁移未采用。当前验收证据和缺口见NPC报告，不能据接入完成宣称整体通过。
+初版 Director 的 12 次操作、24 次请求见[区域报告](TEST_REPORT.md)。2026-11-11 人物形成的 42 次操作、85 次请求及恢复检查见[人物形成实测](../stage1/TEST_REPORT.md#区域探索中的人物形成)。原始失败与修复后复核分别记录，仍待用户验收。

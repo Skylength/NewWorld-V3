@@ -1,5 +1,7 @@
 # 动态区域探索测试与试玩说明
 
+本报告保留区域探索各批次的执行环境与结论。文中的 `reports/` 路径指向本机运行产物，未随代码提交。后续[人物形成实测](../stage1/TEST_REPORT.md#区域探索中的人物形成)和[本机服务整理后复核](../stage1/TEST_REPORT.md#2026-12-31-整理后复核)见 Stage 1 报告。
+
 ## 2026-11-06：Director 初版联合验证
 
 状态：初版实现与下列验证完成，待用户试玩验收；未新增或修改测试文件。工作树 `E:/world/NewWorld-V3-director`，分支 `feat/director-core`，从 NPC core `6f0e411` 派生。运行入口 `npm run explore -- --port 4341 --data data/director-core`，浏览器 http://127.0.0.1:4341/#play 。原世界/NPC分支及存档未修改。
@@ -24,7 +26,7 @@
 
 累计12次操作、24次真实模型请求（世界结构/叙述15次，NPC9次），服务报告69799 tokens，未报告usage的请求数为0。初始上限8次操作/24次请求，首组问题后公开调整至12次操作/32次请求；没有隐藏重试。所有失败与暂停均保留。
 
-世界ID：`f435c1f1-6007-406e-8e3f-4bd9e0a241ec`。本机实际存档证据：[完整导出](../../../reports/director-2026-11-06/save.json)、[最终页面](../../../reports/director-2026-11-06/play.png)。运行产物被Git忽略，不能当作仓库自带fixture。
+世界ID：`f435c1f1-6007-406e-8e3f-4bd9e0a241ec`。本机实际存档证据：完整导出（`reports/director-2026-11-06/save.json`）、最终页面（`reports/director-2026-11-06/play.png`）。运行产物被Git忽略，不能当作仓库自带fixture。
 
 ### 本轮机制与界面检查
 
@@ -52,7 +54,7 @@
 
 v2 世界 67383db6-e50a-43bc-8d41-4897c0840e81，v3 世界 01b59a91-8d34-4a50-9eb0-5df80b38b1f4。两组不是同样长度的严格对照实验，不由单次样本宣称稳定改进。
 
-实际存档与完整提示词：[v2](../../../reports/exploration/2026-11-06-prompt-iteration/exploration-prompt-v2-save.json)、[v3](../../../reports/exploration/2026-11-06-prompt-iteration/exploration-prompt-v3-save.json)。这些是已有运行入口生成的真实记录，不是测试 fixture。原用户旅程及失败记录未重写。
+实际存档与完整提示词：v2（`reports/exploration/2026-11-06-prompt-iteration/exploration-prompt-v2-save.json`）、v3（`reports/exploration/2026-11-06-prompt-iteration/exploration-prompt-v3-save.json`）。这些是已有运行入口生成的真实记录，不是测试 fixture。原用户旅程及失败记录未重写。
 
 npm run check 类型检查通过，git diff --check 通过；未新增测试文件。本轮未验证返访、对象修改后的持续后果或更多剧本。源码当前为 v3 候选。独立试玩 4334 使用 data/exploration-prompt-v3；4330/4332 旧服务本轮未重启，不宣称它们加载了新提示词。
 
@@ -84,7 +86,7 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 - 本轮没有模型请求，也没有发送新行动、执行地图迁移或重新验证取消模型请求；这些既有行为不能算成本轮真实调用通过。没有新增或修改测试文件。
 - 检查中首次通过精确 label 定位存档选择器超时，改用已观察到的控件 ID 后完成操作；不是产品请求失败。
 
-[桌面实机截图](../../../reports/play-ui-2026-11-06/desktop.png)使用已有 r4 历史作展示，截图不是当前恢复后的 r0 进度。服务为 http://127.0.0.1:4330/#play，存档目录沿用 data/exploration-map。
+桌面实机截图（`reports/play-ui-2026-11-06/desktop.png`）使用已有 r4 历史作展示，截图不是当前恢复后的 r0 进度。服务为 http://127.0.0.1:4330/#play，存档目录沿用 data/exploration-map。
 
 限制：人物、背包、技能仅禁用预留；结构化 NPC 对话尚未接入；普通输入仍锁定当前位置，探索从地图入口发起；本轮未验证移动端软键盘和长时间连续生成。
 
@@ -116,7 +118,7 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 | 点击地图山门 | 实际结构请求的 location 链为青云宗、山门；出发地仍记录渡口。生成三日行程的转场，成功后位置变为山门，档案不变。 |
 | 点击地图南疆渡口 | 目标完整背景切回南疆、渡口；生成返访转场，复用原 ID，未新增或重建地点。 |
 
-记录：[操作摘要](../../../reports/exploration/2026-10-23-map-live/summary.json)、[实际存档与完整请求记录](../../../reports/exploration/2026-10-23-map-live/saved-world.json)。世界 ID 为 `a955b60a-f93c-4b8d-a3c3-acaae01819d2`，完成后 r4，四条 run 均为 completed。
+记录：操作摘要（`reports/exploration/2026-10-23-map-live/summary.json`）、实际存档与完整请求记录（`reports/exploration/2026-10-23-map-live/saved-world.json`）。世界 ID 为 `a955b60a-f93c-4b8d-a3c3-acaae01819d2`，完成后 r4，四条 run 均为 completed。
 
 浏览器人工核对：地图节点增长、明确迁移时的禁用与进度、当前位置和详情、结构请求与文本请求的差异切换、红绿内容与行号、在新增第 4 轮后第 3 轮历史差异仍固定、刷新后运行和世界保留。浏览器当前会话日志未报告 warning/error；本次截图查看为桌面 1280px，窄屏样式已实现但没有重跑此前的多尺寸浏览器检查。
 
@@ -139,7 +141,7 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 ### 本次实际执行
 
 - `npm run check` 退出 0：类型检查通过；**113/113 工程测试通过，0 失败、0 跳过**；NPC scripted **3 PASS / 0 FAIL / 0 ERROR**；区域 scripted **5/5 PASS**，经过真实 Pi 执行器共 10 次脚本模型请求。
-- [完整命令输出](../../../reports/exploration/2026-10-23-audit-e5b6329f.log)、[本次区域五步结果](../../../reports/exploration/2026-10-23T10-52-36-416Z-scripted-0a2d21/summary.json)。脚本用量未报告，不把 summary 中的 `knownTokens: 0` 解释成实际模型 token 测量。
+- 完整命令输出（`reports/exploration/2026-10-23-audit-e5b6329f.log`）、本次区域五步结果（`reports/exploration/2026-10-23T10-52-36-416Z-scripted-0a2d21/summary.json`）。脚本用量未报告，不把 summary 中的 `knownTokens: 0` 解释成实际模型 token 测量。
 - 本次没有请求真实模型，也没有重新运行浏览器视觉检查。后文的 live 和浏览器结果属于 2026-10-15 历史证据，不能改称本次通过。
 
 ### 逐项对应
@@ -192,12 +194,12 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 
 独立工作台 HTTP 专项 8/8 通过：真实 Service 与 Pi 脚本请求验证共享世界、POST 单次转发、静态模块/CSP、Host/Origin、输入限制、业务错误和网络中断。只读核对 4320 与 4319 的世界 ID/版本一致，路由仍为 luna/sol。本次未修改模型提示词与生成流程，未新增真实模型调用。
 
-- 最终 `npm run check`：类型检查通过，**113/113 工程测试通过**；NPC scripted 3 PASS，区域 scripted 5/5（10 次脚本请求）。[完整输出](../../../reports/exploration/observatory-release-check.log)
-- 最终浏览器 **34/34 PASS**：两轮生成/丰富、实际时间条比例、节点证据、上下文切换、历史固定与轮询保留、跟随最新、导出、失败筛选、取消、结构失败、文本失败、候选隔离、旧记录，以及 1440/1024/768/390/320px 的试玩和调试布局。浏览器与 CSP 错误为 0。该次使用独立存档和随机端口，经真实 Pi scripted 执行 5 次结构、3 次文本请求。[报告](../../../reports/exploration/browser/observatory-1792052928311/result.json)
-- 已人工审阅 [链路](../../../reports/exploration/browser/observatory-1792052928311/first-success.png)、[上下文组成](../../../reports/exploration/browser/observatory-1792052928311/context-composition.png)、[已提交变化](../../../reports/exploration/browser/observatory-1792052928311/committed-changes.png)、[候选变化](../../../reports/exploration/browser/observatory-1792052928311/candidate-changes.png)、[失败定位](../../../reports/exploration/browser/observatory-1792052928311/text-failure.png)、[手机链路](../../../reports/exploration/browser/observatory-1792052928311/debug-320.png) 和 [手机区域树](../../../reports/exploration/browser/observatory-1792052928311/current-world-320.png)。
-- 实际 4320 入口只读检查：正常显示当前存档，零浏览器错误，没有提交行动。旧 4319 进程未装载新增静态模块，因此会显示新版入口引导；其模块 404 是该兼容路径的已知现象，不影响 4320。[入口检查](../../../reports/exploration/browser/observatory-entry-final.json)
+- 最终 `npm run check`：类型检查通过，**113/113 工程测试通过**；NPC scripted 3 PASS，区域 scripted 5/5（10 次脚本请求）。完整输出（`reports/exploration/observatory-release-check.log`）
+- 最终浏览器 **34/34 PASS**：两轮生成/丰富、实际时间条比例、节点证据、上下文切换、历史固定与轮询保留、跟随最新、导出、失败筛选、取消、结构失败、文本失败、候选隔离、旧记录，以及 1440/1024/768/390/320px 的试玩和调试布局。浏览器与 CSP 错误为 0。该次使用独立存档和随机端口，经真实 Pi scripted 执行 5 次结构、3 次文本请求。报告（`reports/exploration/browser/observatory-1792052928311/result.json`）
+- 已人工审阅 链路（`reports/exploration/browser/observatory-1792052928311/first-success.png`）、上下文组成（`reports/exploration/browser/observatory-1792052928311/context-composition.png`）、已提交变化（`reports/exploration/browser/observatory-1792052928311/committed-changes.png`）、候选变化（`reports/exploration/browser/observatory-1792052928311/candidate-changes.png`）、失败定位（`reports/exploration/browser/observatory-1792052928311/text-failure.png`）、手机链路（`reports/exploration/browser/observatory-1792052928311/debug-320.png`） 和 手机区域树（`reports/exploration/browser/observatory-1792052928311/current-world-320.png`）。
+- 实际 4320 入口只读检查：正常显示当前存档，零浏览器错误，没有提交行动。旧 4319 进程未装载新增静态模块，因此会显示新版入口引导；其模块 404 是该兼容路径的已知现象，不影响 4320。入口检查（`reports/exploration/browser/observatory-entry-final.json`）
 
-保留的浏览器失败：首次测试在服务终态之前读取计数，另捕获缺失 favicon（现已补齐）；第二次遭遇测试编译器向浏览器表达式注入 `__name`；另一次把相同 hash 导航误当冷启动。分别修正测试等待、表达式和显式 reload，原记录见 [首次](../../../reports/exploration/browser/observatory-1792052190263/result.json)、[第二次](../../../reports/exploration/browser/observatory-1792052262868/result.json)、[导航检查](../../../reports/exploration/browser/observatory-1792052687156/result.json)。随后测试发现真实产品回归：手机冷启动收起的运行列表放大到桌面后仍隐藏，见 [失败记录](../../../reports/exploration/browser/observatory-1792052761348/result.json)。现已加入断点监听同步列表与按钮状态，最终 34 项复验覆盖并通过；不以最终通过覆盖这些历史失败。
+保留的浏览器失败：首次测试在服务终态之前读取计数，另捕获缺失 favicon（现已补齐）；第二次遭遇测试编译器向浏览器表达式注入 `__name`；另一次把相同 hash 导航误当冷启动。分别修正测试等待、表达式和显式 reload，原记录见 首次（`reports/exploration/browser/observatory-1792052190263/result.json`）、第二次（`reports/exploration/browser/observatory-1792052262868/result.json`）、导航检查（`reports/exploration/browser/observatory-1792052687156/result.json`）。随后测试发现真实产品回归：手机冷启动收起的运行列表放大到桌面后仍隐藏，见 失败记录（`reports/exploration/browser/observatory-1792052761348/result.json`）。现已加入断点监听同步列表与按钮状态，最终 34 项复验覆盖并通过；不以最终通过覆盖这些历史失败。
 
 ## 历史：默认模型路由与首版图形化控制台
 
@@ -207,10 +209,10 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 
 控制台默认显示可点击的五节点链路：输入与背景、结构判断、结构校验、文本叙述、保存世界。每个节点显示状态及模型阶段用量、耗时；失败节点高亮、后续未执行节点变灰；可展开为宽工作区，原始提示词与输出折叠在节点详情。手机使用纵向流程，区域状态变更提供前后对照。
 
-- 最终 `npm run check`：**81/81 工程测试通过**，类型检查通过；原 NPC scripted 3 PASS、区域 scripted 5/5（10 次脚本模型请求）。[完整输出](../../../reports/exploration/dual-routing-check.log)
+- 最终 `npm run check`：**81/81 工程测试通过**，类型检查通过；原 NPC scripted 3 PASS、区域 scripted 5/5（10 次脚本模型请求）。完整输出（`reports/exploration/dual-routing-check.log`）
 - 新增路由检查覆盖模型角色、实际 prompt、阶段预算、Sol 正文提交、用量汇总、Luna 无效时不调用 Sol、Sol 失败/取消时回滚、共同截止时间及旧存档。测试发现重启后中断的 call 仍为 running，已同步恢复为失败，并通过回归。
-- 真实模型固定两轮（抵达南疆渡口、继续观察）：**2/2 通过**；结构阶段确认使用 luna、正文确认来自 sol，区域生成与补充均落库。共 4 次请求、7390 已报告 token。没有额外模型裁判。[运行记录](../../../reports/exploration/2026-10-15T07-40-24-418Z-dual-routing/summary.json)
-- 浏览器 **15 项通过**：包括五节点成功状态、点节点查看、宽工作区、JSON 校验失败定位、文本阶段失败定位和保存未执行、刷新恢复、取消、输入保留、320px 布局，无脚本错误。[浏览器记录](../../../reports/exploration/browser/ui-1792050229709/result.json)、[宽链路图](../../../reports/exploration/browser/ui-1792050229709/pipeline-wide.png)、[失败定位](../../../reports/exploration/browser/ui-1792050229709/pipeline-failure.png)、[手机](../../../reports/exploration/browser/ui-1792050229709/mobile.png)
+- 真实模型固定两轮（抵达南疆渡口、继续观察）：**2/2 通过**；结构阶段确认使用 luna、正文确认来自 sol，区域生成与补充均落库。共 4 次请求、7390 已报告 token。没有额外模型裁判。运行记录（`reports/exploration/2026-10-15T07-40-24-418Z-dual-routing/summary.json`）
+- 浏览器 **15 项通过**：包括五节点成功状态、点节点查看、宽工作区、JSON 校验失败定位、文本阶段失败定位和保存未执行、刷新恢复、取消、输入保留、320px 布局，无脚本错误。浏览器记录（`reports/exploration/browser/ui-1792050229709/result.json`）、宽链路图（`reports/exploration/browser/ui-1792050229709/pipeline-wide.png`）、失败定位（`reports/exploration/browser/ui-1792050229709/pipeline-failure.png`）、手机（`reports/exploration/browser/ui-1792050229709/mobile.png`）
 
 下面保留首次单阶段交付的测试与失败历史，不以当前通过结果覆盖它们。
 
@@ -228,7 +230,7 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 
 `npm run check` 包含类型检查、工程测试、原 NPC 三场景 scripted 验收，以及新增区域五步 scripted 验收。脚本响应从 Pi 模型边界注入，仍经过真实 Pi Agent，不能证明模型自由生成质量。
 
-最终运行：类型检查通过；工程测试 **69/69 通过、0 跳过**；原 NPC scripted **3 PASS**；区域 scripted **5/5 通过**。完整命令输出见 [release-check.log](../../../reports/exploration/release-check.log)，区域结果见 [summary.json](../../../reports/exploration/2026-10-15T07-00-51-446Z-scripted-5c6c49/summary.json)。
+最终运行：类型检查通过；工程测试 **69/69 通过、0 跳过**；原 NPC scripted **3 PASS**；区域 scripted **5/5 通过**。完整命令输出见 release-check.log（`reports/exploration/release-check.log`），区域结果见 summary.json（`reports/exploration/2026-10-15T07-00-51-446Z-scripted-5c6c49/summary.json`）。
 
 已验证的内容包括：
 
@@ -239,7 +241,7 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 - 本地 HTTP 的输入类型/长度、路径、Origin/Host 检查与静态资源响应。
 - 浏览器检查示例按钮只填入、发送、生成与变更、实际/下轮上下文、刷新恢复、取消、失败保留输入、320px 布局，无浏览器脚本错误。
 
-浏览器证据：[result.json](../../../reports/exploration/browser/ui-1792046611470/result.json)、[桌面截图](../../../reports/exploration/browser/ui-1792046611470/desktop.png)、[手机截图](../../../reports/exploration/browser/ui-1792046611470/mobile.png)。浏览器使用真实本地服务和脚本模型，不消耗真实模型请求。
+浏览器证据：result.json（`reports/exploration/browser/ui-1792046611470/result.json`）、桌面截图（`reports/exploration/browser/ui-1792046611470/desktop.png`）、手机截图（`reports/exploration/browser/ui-1792046611470/mobile.png`）。浏览器使用真实本地服务和脚本模型，不消耗真实模型请求。
 
 初次浏览器检查因断言寻找“失败”而界面实际显示“这一轮未能完成”超时，修正的是测试选择条件，没有修改产品行为。首次集成检查还遇到 Windows `renameSync` 的 `EPERM`；保存逻辑已增加对同一次本地文件替换的有限重试（最多 4 次、累计等待 175ms），并增加故障注入检查，完全不重试模型调用。
 
@@ -249,9 +251,9 @@ npm run check 类型检查通过，git diff --check 通过；未新增测试文�
 
 | 运行 | 结果与发现 | 请求 / 已报告 token | 证据 |
 | --- | --- | --- | --- |
-| 初始五步场景 | 4 PASS / 1 FAIL。生成、丰富、留痕、返访成功；模型把附近茶棚作为渡口子区域，测试却要求卸载渡口，输入对空间边界不够明确。原 FAIL 保留。 | 5 / 14015 | [summary](../../../reports/exploration/2026-10-15T06-37-56-441Z-live-0be734/summary.json) |
-| 明确跨区域的五步场景 | 4 PASS / 1 FAIL。跨出南疆和返回成功，标记保留；但主动观察时模型过于保守，只说没有异常而没有补充地区。这是实际体验问题。 | 5 / 14498 | [summary](../../../reports/exploration/2026-10-15T06-43-00-248Z-live-7555e4/summary.json) |
-| 修复后的主动探索专项 | 固定 3 次独立试验，每次从新世界开始，生成渡口后原地调查。3/3 通过，共 6 步全部成功提交并保存新细节。生成普通建筑陈设、船只用品、行人活动和交互线索。 | 6 / 17832 | [summary](../../../reports/exploration/2026-10-15T06-47-14-064Z-enrichment-3-trials/summary.json) |
+| 初始五步场景 | 4 PASS / 1 FAIL。生成、丰富、留痕、返访成功；模型把附近茶棚作为渡口子区域，测试却要求卸载渡口，输入对空间边界不够明确。原 FAIL 保留。 | 5 / 14015 | summary（`reports/exploration/2026-10-15T06-37-56-441Z-live-0be734/summary.json`） |
+| 明确跨区域的五步场景 | 4 PASS / 1 FAIL。跨出南疆和返回成功，标记保留；但主动观察时模型过于保守，只说没有异常而没有补充地区。这是实际体验问题。 | 5 / 14498 | summary（`reports/exploration/2026-10-15T06-43-00-248Z-live-7555e4/summary.json`） |
+| 修复后的主动探索专项 | 固定 3 次独立试验，每次从新世界开始，生成渡口后原地调查。3/3 通过，共 6 步全部成功提交并保存新细节。生成普通建筑陈设、船只用品、行人活动和交互线索。 | 6 / 17832 | summary（`reports/exploration/2026-10-15T06-47-14-064Z-enrichment-3-trials/summary.json`） |
 
 合计 16 次真实模型请求，已报告 46345 token。没有自动重试、隐藏格式修复或通过样本筛选；金额未知，不根据适配器中的零价格字段估计费用。
 
