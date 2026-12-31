@@ -8,6 +8,8 @@
   },
   "scripts": {
     "explore": "tsx examples/explore.ts",
+    "world": "tsx examples/inn.ts --world",
+    "inn": "tsx examples/inn.ts",
     "console": "tsx examples/console.ts",
     "typecheck": "tsc --noEmit",
     "demo": "tsx examples/npc-reply.ts",

@@ -6,6 +6,8 @@ import type { Api, Model } from "@earendil-works/pi-ai";
 export interface PiModelRuntime {
   model: Model<Api>;
   streamSimple: StreamFn;
+  outputLimit?: number;
+  temperature?: number;
 }
 
 /** Follow Pi's stream error contract without contacting a provider. */
